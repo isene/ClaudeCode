@@ -1,6 +1,6 @@
 # ClaudeCode
 
-<img src="logo.svg" align="left" width="150" height="150"> Custom skills and configurations for [Claude Code](https://claude.com/claude-code) - Anthropic's official CLI for Claude.
+<img src="logo.svg" align="left" width="150" height="150"> Custom skills, commands, and configurations for [Claude Code](https://claude.com/claude-code) - Anthropic's official CLI for Claude.
 
 Skills extend Claude's capabilities with specialized knowledge, workflows, and domain expertise. Each skill provides context and instructions that activate automatically based on user needs.
 <br clear="left"/>
@@ -9,36 +9,76 @@ Skills extend Claude's capabilities with specialized knowledge, workflows, and d
 
 ## Included Skills
 
-### [HyperList](skills/hyperlist/)
-Expert knowledge of HyperList format (.hl files) - hierarchical lists with rich markup syntax. Covers syntax, coloring, conversion to PDF/HTML, and the complete HyperList 2.6 specification.
+### Domain Knowledge
 
-### [XRPN](skills/xrpn/)
-Stack-based programming language expert. HP-41 FOCAL compatibility, command syntax, testing framework, and HP-41 RAW file format handling.
+| Skill | Description |
+|-------|-------------|
+| [Amar RPG](skills/amar/) | Campaign world mythology, kingdom lore, 3-tier game system, adventure/NPC generation |
+| [HyperList](skills/hyperlist/) | Hierarchical list format (.hl files), syntax, PDF/HTML conversion |
+| [Lovdata](skills/lovdata/) | Norwegian legal database navigation and citation |
+| [XRPN](skills/xrpn/) | Stack-based programming, HP-41 FOCAL compatibility |
 
-### [Amar RPG](skills/amar/)
-Campaign world mythology for the Amar tabletop RPG. Kingdom lore, personalities, 3-tier game system, adventure creation, and NPC generation.
+### Development Tools
 
-### [rcurses](skills/rcurses/)
-Ruby TUI library specialist. Terminal pane management, user input handling, text formatting, cursor control, and common pitfalls in terminal UI development.
+| Skill | Description |
+|-------|-------------|
+| [rcurses](skills/rcurses/) | Ruby TUI library for terminal interfaces |
+| [skill-creator](skills/skill-creator/) | Guide for creating new Claude Code skills |
+| [skill-developer](skills/skill-developer/) | Advanced skill development with hooks and triggers |
+| [webapp-testing](skills/webapp-testing/) | Playwright-based web application testing |
 
-### [Lovdata](skills/lovdata/)
-Norwegian legal database expertise. Navigation, search strategies, citation formats, and understanding Norwegian law structure.
+### Document Processing
 
-### [Music Composer](skills/music-composer/)
-Music theory, composition techniques, arrangement, orchestration, and creative music production workflows.
+| Skill | Description |
+|-------|-------------|
+| [PDF](skills/pdf/) | PDF manipulation: extract, create, merge, split, forms |
+| [PPTX](skills/pptx/) | PowerPoint creation, editing, OOXML structure |
+| [XLSX](skills/xlsx/) | Excel spreadsheets with formulas, formatting, analysis |
 
-## Usage
+### Automation
+
+| Skill | Description |
+|-------|-------------|
+| [Music Composer](skills/music-composer/) | Music theory, composition, arrangement, orchestration |
+| [Ralph Wiggum](skills/ralph-wiggum/) | Iterative self-improving AI development loops |
+
+## Included Commands
+
+Slash commands for quick actions in Claude Code. Install to `~/.claude/commands/`.
+
+| Command | Description |
+|---------|-------------|
+| `/bm` | Bookmark current session with tags (requires [CC-sessions](https://github.com/isene/CC-sessions)) |
+| `/rel` | Ruby gem release workflow |
+| `/chrome` | Launch Chromium with remote debugging |
+| `/ralph-loop` | Start iterative development loop |
+| `/cancel-ralph` | Cancel running Ralph loop |
+| `/ralph-help` | Ralph loop documentation |
+
+## Installation
 
 ### Installing Skills
 
-Copy desired skills to your Claude Code skills directory:
-
 ```bash
+# Clone the repository
+git clone https://github.com/isene/ClaudeCode.git
+cd ClaudeCode
+
 # Copy individual skill
-cp -r skills/hyperlist ~/.claude/skills/
+cp -r skills/pdf ~/.claude/skills/
 
 # Or symlink for live updates
-ln -s $(pwd)/skills/hyperlist ~/.claude/skills/
+ln -s $(pwd)/skills/pdf ~/.claude/skills/
+```
+
+### Installing Commands
+
+```bash
+# Copy individual command
+cp commands/bm.md ~/.claude/commands/
+
+# Or copy all commands
+cp commands/*.md ~/.claude/commands/
 ```
 
 ### Activating Skills
@@ -47,20 +87,19 @@ Skills activate automatically based on context. You can also invoke them explici
 
 ```bash
 # In Claude Code CLI
-/hyperlist
+/pdf
 
 # Or via natural language
-"Help me create a HyperList"
+"Help me extract text from this PDF"
 ```
 
-### Configuration Examples
+### Configuration
 
 See [CLAUDE.md](CLAUDE.md) for example global configuration including:
-- Terminal compatibility settings
-- Development workflow templates
-- Code standards
-- Security protocols
-- Deployment rules
+- Anti-overcomplication rules
+- Development workflow
+- Deployment protocols
+- Verification requirements
 
 ## Creating Your Own Skills
 
@@ -68,44 +107,34 @@ Each skill is a directory containing:
 - `SKILL.md` - Main skill definition with YAML frontmatter
 - Supporting files (documentation, examples, scripts)
 
-Example structure:
 ```
 skills/myskill/
 ├── SKILL.md           # Core skill definition
 ├── reference.md       # Extended documentation
-└── examples/          # Usage examples
+└── scripts/           # Helper scripts
 ```
 
-See the [skill-creator skill](https://github.com/anthropics/claude-code) for detailed guidance.
+See [skill-creator](skills/skill-creator/) and [skill-developer](skills/skill-developer/) for guidance.
 
 ## Hooks
 
-Custom hooks for Claude Code events:
-- Pre-commit validation
-- Secret detection
-- Code quality checks
+Custom hooks for Claude Code events in `hooks/`:
+- `post_tool_verification.py` - Post-tool execution validation
 
 Place hooks in `~/.claude/hooks/` and make executable.
 
-## Contributing
-
-Skills in this repository are personal configurations shared for reference. Feel free to:
-- Fork and adapt for your needs
-- Submit PRs for corrections or improvements
-- Share your own skills
-
 ## License
 
-Individual skills may have different licenses. Check each skill's directory for specifics.
+Individual skills may have different licenses. Check each skill's directory.
 
-Most content: MIT License - see individual skill directories.
+Most content: MIT License
 
 ## Resources
 
-- [Claude Code Documentation](https://docs.claude.com/en/docs/claude-code)
-- [Creating Skills Guide](https://docs.claude.com/en/docs/claude-code/skills)
-- [HyperList Official](https://isene.com/hyperlist/)
-- [XRPN Project](https://isene.com/xrpn/)
+- [Claude Code Documentation](https://docs.anthropic.com/en/docs/claude-code)
+- [HyperList](https://isene.com/hyperlist/)
+- [XRPN](https://isene.com/xrpn/)
+- [CC-sessions](https://github.com/isene/CC-sessions)
 
 ---
 

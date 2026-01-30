@@ -1,13 +1,6 @@
 # Claude Code Directives – Global
 
-## Terminal Compatibility
-**Use urxvt-compatible symbols only:**
-- ✓ ✗ for checkmarks/crosses
-- → ← ↑ ↓ for arrows
-- • ◦ ▪ ▫ for bullets
-- ■ □ ▶ ▷ for shapes
-- ★ ☆ for stars
-- NO emoji/emoticons (no 🚀 😊 💻 🎯 etc.)
+Example global configuration for Claude Code. Place in `~/.claude/CLAUDE.md`.
 
 ## Core Principles
 1. **SIMPLICITY MANDATE** – Always choose the most direct path, stop at "good enough"
@@ -38,11 +31,11 @@
 7. **Deploy** → ONLY via `git pull` on production server (NEVER scp/rsync)
 8. **Verify** → Confirm everything works end-to-end
 
-## 🚨 DEPLOYMENT RULES (CRITICAL)
+## DEPLOYMENT RULES (CRITICAL)
 
 **FOR ALL PROJECTS WITH PRODUCTION SERVERS:**
 
-**✅ CORRECT Deployment:**
+**CORRECT Deployment:**
 ```bash
 # Local
 git add . && git commit -m "..." && git push origin main
@@ -51,7 +44,7 @@ git add . && git commit -m "..." && git push origin main
 ssh user@server "cd /path/to/repo && git pull origin main"
 ```
 
-**❌ FORBIDDEN Deployment:**
+**FORBIDDEN Deployment:**
 ```bash
 scp file.py user@server:/path/  # NO - bypasses version control
 rsync -av . user@server:/path/  # NO - bypasses version control
@@ -72,13 +65,24 @@ ssh user@server "echo 'code' > file.py"  # NO - no git tracking
 - If verification fails: fix issues and re-verify
 - Only mark TodoWrite tasks complete AFTER successful verification
 
+## Node.js Environment
+When running Node scripts that need global modules (playwright, pptxgenjs, etc.):
+```bash
+NODE_PATH=$HOME/.npm-global/lib/node_modules node script.js
+```
 
-## Code Standards (when project is based on Python)
+## Code Standards (Python projects)
 - **Language**: Python 3.12+ with type hints
 - **Style**: Black + Ruff (automated)
 - **Testing**: pytest with async support
 - **Dependencies**: Justify every addition
 - **Commits**: Semantic versioning with clear messages
+
+## Typography Rules (Presentations/Documents)
+- **No orphaned words** – Avoid line breaks that leave a single word alone on the next line
+- Reword or shorten text to prevent orphans
+- Use shorter synonyms or restructure phrases when text wraps awkwardly
+- Check visually after generating slides/PDFs and fix any orphaned words
 
 ## Remember
 - Ask for clarification when requirements are unclear
