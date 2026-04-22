@@ -28,7 +28,7 @@ Activate this skill when:
 
 ### Repository Structure
 ```
-/home/geir/Main/G/GIT-isene/xrpn/
+~/git/xrpn/
 ├── bin/xrpn              # Main executable
 ├── xcmd/                 # Command definitions (250+ files)
 ├── xlib/                 # Library functions

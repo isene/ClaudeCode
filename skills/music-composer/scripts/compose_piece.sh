@@ -31,8 +31,8 @@ Workflow:
   6. Exports final MP3
 
 Example:
-  $0 /home/geir/Claude/MyPiece
-  $0 /home/geir/Claude/MyPiece --8min
+  $0 ~/work/MyPiece
+  $0 ~/work/MyPiece --8min
 
 EOF
 }

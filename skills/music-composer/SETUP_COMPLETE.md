@@ -7,8 +7,8 @@ The Music Composer skill is fully installed and ready to use!
 ## What Changed
 
 ### 1. Symphony of the North Moved
-- **From:** `/home/geir/Claude/SymphonyOfNorth`
-- **To:** `/home/geir/Claude/Music/SymphonyOfTheNorth`
+- **From:** `~/work/SymphonyOfNorth`
+- **To:** `~/work/Music/SymphonyOfTheNorth`
 - **Updated:** Removed "Created with Claude Code" from all scores
 - **Recompiled:** All PDFs regenerated without attribution
 
@@ -33,7 +33,7 @@ The Music Composer skill is fully installed and ready to use!
   ```
 
 ### 3. Old System Removed
-- **Removed:** `/home/geir/Claude/SymphonyCreation/`
+- **Removed:** `~/work/SymphonyCreation/`
 - **Reason:** All functionality moved into skill
 - **Result:** Cleaner structure, everything in one place
 

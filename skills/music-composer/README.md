@@ -108,7 +108,7 @@ sudo apt install lilypond fluidsynth fluid-soundfont-gm sox lame poppler-utils
 ## Examples
 
 Symphony of the North is the reference example:
-- Location: `/home/geir/Claude/SymphonyOfNorth/`
+- Location: `~/work/SymphonyOfNorth/`
 - 4-movement symphony
 - Full orchestra
 - Professional score and audio
@@ -132,7 +132,7 @@ Symphony of the North is the reference example:
 
 - Full skill definition: `skill.md`
 - Quick reference: `tools/quick_reference.md`
-- Example: `/home/geir/Claude/SymphonyOfNorth/`
+- Example: `~/work/SymphonyOfNorth/`
 
 ## Version
 

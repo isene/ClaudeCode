@@ -87,7 +87,7 @@ When user requests music composition, ask about:
 
 ### Phase 2: Composition
 1. **Create LilyPond Files**:
-   - Use proper directory: `/home/geir/Claude/[ProjectName]/`
+   - Use proper directory: `~/work/[ProjectName]/`
    - Write complete, professional LilyPond notation
    - Include proper headers (title, composer, movement names)
    - Add MIDI instrument assignments: `midiInstrument = "violin"`
@@ -114,7 +114,7 @@ When user requests music composition, ask about:
    ```bash
    # Using automated pipeline
    cd ~/.claude/skills/music-composer
-   ./scripts/produce_audio.sh /home/geir/Claude/[ProjectName]
+   ./scripts/produce_audio.sh ~/work/[ProjectName]
    ```
    OR manually:
    ```bash
@@ -166,9 +166,9 @@ When user requests music composition, ask about:
 ### Phase 4: Final Export
 1. **Create 8-minute version** if needed for Suno:
    ```bash
-   cd /home/geir/Claude/[ProjectName]
+   cd ~/work/[ProjectName]
    # Copy script from SymphonyOfNorth
-   cp /home/geir/Claude/Music/SymphonyOfTheNorth/create_8min_version.sh .
+   cp ~/work/Music/SymphonyOfTheNorth/create_8min_version.sh .
    ./create_8min_version.sh
    ```
 
@@ -315,8 +315,8 @@ Often faster and more accurate:
 
 ### Key Directories
 - Music Composer Skill: `~/.claude/skills/music-composer/`
-- Music projects: `/home/geir/Claude/Music/`
-- Project output: `/home/geir/Claude/Music/[ProjectName]/`
+- Music projects: `~/work/Music/`
+- Project output: `~/work/Music/[ProjectName]/`
 - Soundfont: `/usr/share/sounds/sf2/FluidR3_GM.sf2`
 
 ### Key Commands
@@ -355,7 +355,7 @@ Example of successful composition workflow:
   3. Pulse (A minor, Allegro 144 BPM)
   4. Ascent (D major, Maestoso 80 → Allegro 120 BPM)
 - Output: 35-page score, 9-minute professional MP3
-- Location: `/home/geir/Claude/Music/SymphonyOfTheNorth/`
+- Location: `~/work/Music/SymphonyOfTheNorth/`
 
 ## Common Issues and Solutions
 
