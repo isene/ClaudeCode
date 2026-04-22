@@ -53,11 +53,13 @@ Explicitly mark state vs transition Items:
 ### 3.1 Element
 
 #### Operator
-- Operates on Item(s)
+- Operates on its **children** (indented Items below)
 - **ALL CAPS** ending in `: ` (colon + space)
 - Logical operators: `AND:`, `OR:`, `AND/OR:`, `NOT:`, `IMPLIES:`
 - Special operators: `EXAMPLE:`, `EXAMPLES:`, `CONTINUOUS:`, `ENCRYPTION:`
 - Can contain Comments: `OR(PRIORITY):` means sub-Items chosen by priority order
+
+**Key Rule:** The operator stands alone on its line, and all its children (indented below) are the items being operated on.
 
 Examples:
 ```
@@ -65,13 +67,20 @@ OR:
    Option 1
    Option 2
    Option 3
+```
+This means: "Option 1" OR "Option 2" OR "Option 3" (choose one)
 
+```
 AND:
    Condition 1 must be true
    Condition 2 must be true
+```
+This means: Both conditions must be true
 
+```
 CONTINUOUS: YYYY-MM-07: Do this weekly
 ```
+Inline form for simple cases
 
 #### Qualifier
 - Any statement in **square brackets** `[...]`

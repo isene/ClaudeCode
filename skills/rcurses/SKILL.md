@@ -16,9 +16,13 @@ rcurses is a pure Ruby alternative to the traditional curses library, designed f
 - Robust input handling with special key detection
 - Cursor positioning and control
 
-**Current Version**: 6.1.5
+**Current Version**: 6.1.9
 **Repository**: https://github.com/isene/rcurses
 **Installation**: `gem install rcurses`
+
+## Development Setup
+
+The rcurses gem is **symlinked** on this system, not installed via `gem install`. Changes to source files in `~/git/rcurses/lib/` take effect immediately without building or installing. **Never build or release the gem** without explicit user approval and testing.
 
 ## Critical Initialization Pattern
 
@@ -699,6 +703,16 @@ This change ensures compatibility with Ruby 3.4+ and gives applications better c
 - Call `pane.border_refresh` after changing `border` property
 - Check border fits in terminal (needs w+2, h+2 space)
 
+### Pane background not applied to some text lines
+
+**Problem**: Pane `bg` color doesn't fill behind certain text lines, leaving gaps in the background.
+
+**Root cause** (fixed in 6.1.7): Pane rendering checks if a line already has a background color to decide whether to apply the pane's bg. The old regex `/\e\[(?:\d+;)*4[0-9](?:;\d+)*m/` falsely matched foreground color indices 40-49 (e.g., `.fg(49)` produces `\e[38;5;49m` which contains `49` matching the `4[0-9]` pattern). This caused the pane to skip applying bg to those lines.
+
+**Fix**: The regex in `pane.rb` was changed to `/\e\[[\d;]*48;[25];/` which only matches actual background sequences (`48;5;N` for 256-color, `48;2;R;G;B` for RGB) since those are the only bg formats rcurses generates.
+
+**Lesson**: When debugging pane bg issues, check if any text foreground colors have indices in the 40-49 range — these were historically problematic.
+
 ### Memory usage growing
 - Call `pane.cleanup` for unused panes
 - Disable history: `pane.record = false`
@@ -711,6 +725,8 @@ This change ensures compatibility with Ruby 3.4+ and gives applications better c
 
 ## Version History
 
+- **6.1.7** (2026) - Fixed bg-color regex false positive in pane rendering (see Pitfalls below)
+- **6.1.6** (2026) - Bug fixes
 - **6.1.5** (2025) - Multi-line paste support
 - **6.1.1** (2025) - Optional error logging with RCURSES_ERROR_LOG
 - **6.1.0** (2025) - Safe ANSI methods, memory leak fixes
@@ -720,12 +736,12 @@ This change ensures compatibility with Ruby 3.4+ and gives applications better c
 
 ## Additional Resources
 
-- **README**: /home/geir/Main/G/GIT-isene/rcurses/README.md
-- **Examples**: /home/geir/Main/G/GIT-isene/rcurses/examples/
-- **Main library**: /home/geir/Main/G/GIT-isene/rcurses/lib/rcurses.rb
-- **Pane class**: /home/geir/Main/G/GIT-isene/rcurses/lib/rcurses/pane.rb
-- **Input module**: /home/geir/Main/G/GIT-isene/rcurses/lib/rcurses/input.rb
-- **Cursor module**: /home/geir/Main/G/GIT-isene/rcurses/lib/rcurses/cursor.rb
+- **README**: ~/git/rcurses/README.md
+- **Examples**: ~/git/rcurses/examples/
+- **Main library**: ~/git/rcurses/lib/rcurses.rb
+- **Pane class**: ~/git/rcurses/lib/rcurses/pane.rb
+- **Input module**: ~/git/rcurses/lib/rcurses/input.rb
+- **Cursor module**: ~/git/rcurses/lib/rcurses/cursor.rb
 
 ## When to Activate This Skill
 

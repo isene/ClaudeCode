@@ -124,3 +124,31 @@ When creating HyperList content:
 5. **Conditional with reference to another item**
    - Use: `[? condition <reference>]` format
    - Example: `[? answer = "yes" <LOCATION>]` jumps to LOCATION if answer is yes
+
+6. **DO NOT use brackets for placeholders/comments**
+   - Wrong: `[Session notes will be added here]` (this is a Qualifier/Conditional)
+   - Right: `(Session notes will be added here)` (parentheses for comments)
+   - Brackets `[...]` are for Qualifiers: conditions, repetition, timestamps
+   - Parentheses `(...)` are for comments and placeholders
+
+7. **DO NOT end items with a trailing colon**
+   - Wrong: `Plans for 2026:`
+   - Right: `Plans for 2026`
+   - Reason: The hierarchy already implies "these are the children" - the colon is redundant
+   - Exception: Properties with values (`Name: John`) and Operators (`AND:`) which require the colon
+
+## Meeting Notes Convention
+
+When documenting meetings, workshops, or gatherings:
+- Use Properties for timestamps and speakers: `09.03: Silje: Opening`
+- Time format: 24h with period separator (09.03, 14.30, not 9:03 or 14:30)
+- Chain multiple Properties: `Time: Speaker: Topic`
+- Example structure:
+  ```
+  DAY 1 - 2025-12-02 (Tuesday)
+  	09.03: Silje: Opening
+  		Key point one
+  		Key point two
+  	09.45: Mikael: AI Strategy
+  		Discussion item
+  ```

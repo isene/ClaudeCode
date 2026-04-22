@@ -35,11 +35,21 @@ def escape_html(text):
 
 
 def get_indent_level(line):
-    """Calculate indentation level from tabs or *"""
+    """Calculate indentation level from tabs, spaces, or *"""
     indent = 0
-    for char in line:
-        if char == '\t' or char == '*':
+    i = 0
+    while i < len(line):
+        if line[i] == '\t' or line[i] == '*':
             indent += 1
+            i += 1
+        elif line[i] == ' ':
+            # Count consecutive spaces - 2 spaces = 1 indent level
+            space_count = 0
+            while i < len(line) and line[i] == ' ':
+                space_count += 1
+                i += 1
+            indent += space_count // 2
+            break  # Stop after processing leading spaces
         else:
             break
     return indent
@@ -226,8 +236,8 @@ def parse_hyperlist(filepath):
         # Calculate indent
         indent = get_indent_level(line)
 
-        # Remove leading tabs/stars but keep the rest
-        text = line.lstrip('\t*').rstrip('\n')
+        # Remove leading tabs/stars/spaces but keep the rest
+        text = line.lstrip('\t* ').rstrip('\n')
 
         items.append({
             'line_num': i,
@@ -239,39 +249,274 @@ def parse_hyperlist(filepath):
     return items
 
 
-def find_page_breaks(items, max_lines_per_page=45):
+def find_block_end(items, start_index):
     """
-    Find intelligent page break points that preserve context
-    Avoid breaking within a closely related group of items
+    Find the end of a block starting at start_index.
+    A block includes the item and all its descendants (items with higher indent).
+    Returns the index of the last item in the block.
+    """
+    if start_index >= len(items) or items[start_index]['is_empty']:
+        return start_index
+
+    base_indent = items[start_index]['indent']
+    end = start_index
+
+    for j in range(start_index + 1, len(items)):
+        if items[j]['is_empty']:
+            continue
+        if items[j]['indent'] <= base_indent:
+            break
+        end = j
+
+    return end
+
+
+def find_parent_index(items, index):
+    """
+    Find the parent of item at index (item with lower indent level).
+    Returns the index of the parent, or the item itself if at top level.
+    """
+    if index >= len(items) or items[index]['is_empty']:
+        return index
+
+    item_indent = items[index]['indent']
+    if item_indent == 0:
+        return index
+
+    # Search backwards for parent
+    for j in range(index - 1, -1, -1):
+        if items[j]['is_empty']:
+            continue
+        if items[j]['indent'] < item_indent:
+            return j
+
+    return index
+
+
+def count_remaining_in_parent_block(items, index):
+    """
+    Count how many lines remain from index to the end of the parent's block.
+    This includes the item at index and all following siblings and their children.
+    """
+    if index >= len(items) or items[index]['is_empty']:
+        return 1
+
+    item_indent = items[index]['indent']
+
+    # Find where this sibling group ends (when we hit lower indent or end of file)
+    parent_idx = find_parent_index(items, index)
+    if parent_idx == index:
+        # This is a top-level item, count its own block
+        block_end = find_block_end(items, index)
+        return block_end - index + 1
+
+    # Find end of parent's block
+    parent_block_end = find_block_end(items, parent_idx)
+    return parent_block_end - index + 1
+
+
+def count_remaining_siblings(items, index):
+    """Count how many siblings remain after index (same indent level under same parent)"""
+    if index >= len(items) or items[index]['is_empty']:
+        return 0
+
+    indent = items[index]['indent']
+    count = 0
+
+    for j in range(index, len(items)):
+        if items[j]['is_empty']:
+            continue
+        if items[j]['indent'] < indent:
+            # Hit parent level, stop
+            break
+        if items[j]['indent'] == indent:
+            count += 1
+
+    return count
+
+
+def find_page_breaks(items, max_lines_per_page=36):
+    """
+    Find intelligent page break points that preserve context.
+    Rules:
+    1. Pages should start with high-level items (indent 0-1) when possible
+    2. Never orphan 1-2 items (siblings or at end of document)
+    3. Fill pages well - don't break too early
+    4. HARD LIMIT: never exceed 44 lines per page (ReportLab auto-breaks at ~48-49)
     """
     breaks = []
     current_line = 0
+    min_lines_per_page = 30  # Don't break before this many lines
+    hard_max_lines = 44  # Absolute max before ReportLab auto-breaks
 
     i = 0
     while i < len(items):
-        # If we're approaching page limit, find a good break point
-        if current_line >= max_lines_per_page - 5:
-            # Look ahead to find a good break (lower indent level or empty line)
-            best_break = i
-            for j in range(i, min(i + 10, len(items))):
+        current_line += 1
+
+        # Calculate remaining room on page
+        remaining_room = hard_max_lines - current_line
+
+        # Only start looking for breaks after minimum lines
+        if current_line >= min_lines_per_page:
+            # Look ahead for section headers (indent 0-1) or parallel sections (e.g., "Group N")
+            section_break = None
+            search_limit = min(i + remaining_room + 5, len(items))
+            for j in range(i + 1, search_limit):
                 if items[j]['is_empty']:
-                    best_break = j + 1
+                    continue
+                # High-level sections (indent 0-1)
+                if items[j]['indent'] <= 1:
+                    section_break = j
                     break
-                elif j > i and items[j]['indent'] == 0:
-                    best_break = j
-                    break
-                elif j > i and items[j]['indent'] < items[j-1]['indent']:
-                    best_break = j
+                # Parallel sections like "Group N" at indent 2
+                if items[j]['indent'] == 2 and items[j]['text'].startswith('Group '):
+                    section_break = j
                     break
 
-            breaks.append(best_break)
-            current_line = 0
-            i = best_break
-        else:
-            current_line += 1
-            i += 1
+            # Calculate how far ahead the section break is
+            section_distance = section_break - i if section_break else 999
+
+            # Decision logic
+            best_break = None
+
+            # If section break is within remaining room, use it
+            if section_break is not None and section_distance <= remaining_room:
+                best_break = section_break
+            elif current_line >= max_lines_per_page - 3 or remaining_room <= 5:
+                # We're close to limit, must break soon
+                # Try to find lowest indent in remaining room
+                best_indent = 999
+                for j in range(i + 1, min(i + remaining_room + 1, len(items))):
+                    if items[j]['is_empty']:
+                        continue
+                    if items[j]['indent'] < best_indent:
+                        best_indent = items[j]['indent']
+                        best_break = j
+
+                # Last resort - break at next available item
+                if best_break is None:
+                    for j in range(i + 1, min(i + 5, len(items))):
+                        if not items[j]['is_empty']:
+                            best_break = j
+                            break
+
+                if best_break is None:
+                    best_break = i + 1
+            else:
+                # Not close enough to limit yet, keep going
+                i += 1
+                continue
+
+            # Check if break would orphan just 1-2 siblings
+            # But skip this check for section headers (indent 0-1) or parallel sections (Group)
+            is_section_header = (best_break < len(items) and
+                                (items[best_break]['indent'] <= 1 or
+                                 (items[best_break]['indent'] == 2 and items[best_break]['text'].startswith('Group '))))
+            if best_break < len(items) and not is_section_header:
+                remaining_siblings = count_remaining_siblings(items, best_break)
+                if remaining_siblings > 0 and remaining_siblings <= 2:
+                    # Would orphan too few siblings
+                    # Find a higher-level parent to break before
+                    check_idx = best_break
+                    last_break_idx = breaks[-1] if breaks else 0
+                    original_break = best_break
+
+                    for _ in range(5):  # Walk up max 5 levels
+                        parent_idx = find_parent_index(items, check_idx)
+                        if parent_idx == check_idx or parent_idx <= last_break_idx:
+                            break
+                        # Check if breaking before this parent would work
+                        block_end = find_block_end(items, parent_idx)
+                        block_size = block_end - parent_idx + 1
+                        lines_before_parent = parent_idx - last_break_idx
+                        if lines_before_parent >= 15 and block_size <= max_lines_per_page:
+                            best_break = parent_idx
+                            break
+                        check_idx = parent_idx
+
+                    # If we couldn't find better break, include orphans on current page
+                    # by moving break forward past the remaining siblings
+                    if best_break == original_break:
+                        # Find end of sibling group
+                        sibling_indent = items[best_break]['indent']
+                        for k in range(best_break, min(best_break + 10, len(items))):
+                            if items[k]['is_empty']:
+                                continue
+                            if items[k]['indent'] < sibling_indent:
+                                best_break = k
+                                break
+                        else:
+                            best_break = min(best_break + remaining_siblings + 1, len(items))
+
+            # Ensure we don't leave orphan lines at end of document
+            remaining = len(items) - best_break
+            if remaining > 0 and remaining < 10:
+                best_break = len(items)
+
+            # Ensure current page has enough content
+            last_break = breaks[-1] if breaks else 0
+            lines_on_page = best_break - last_break
+            if lines_on_page >= 25 and best_break < len(items) and best_break not in breaks:
+                breaks.append(best_break)
+                current_line = 0
+                i = best_break - 1
+            # else: page too empty, continue without breaking
+
+        i += 1
 
     return breaks
+
+
+def wrap_long_line(text, indent_level, max_chars=120):
+    """
+    Wrap long lines using HyperList '+' continuation convention
+    The '+' goes on the FIRST line that breaks
+    Continuation lines have same indent + one space prefix
+    Returns list of (line_text, extra_indent) tuples
+    """
+    # Calculate effective max chars accounting for indent
+    indent_chars = indent_level * 2
+    effective_max = max_chars - indent_chars
+
+    if len(text) <= effective_max:
+        return [(text, 0)]
+
+    lines = []
+    remaining = text
+    first_line = True
+
+    while remaining:
+        if first_line:
+            # First line: prefix with "+ " to indicate multi-line
+            first_max = effective_max - 2  # Account for "+ " prefix
+            if len(remaining) <= first_max:
+                # Fits on one line after all, no + needed
+                lines.append((remaining, 0))
+                break
+
+            # Find last space before limit
+            break_point = remaining.rfind(' ', 0, first_max)
+            if break_point == -1:
+                break_point = first_max
+
+            lines.append(('+ ' + remaining[:break_point], 0))
+            remaining = remaining[break_point:].lstrip()
+            first_line = False
+        else:
+            # Continuation lines: same indent + one space prefix (represented as extra_indent=1)
+            cont_max = effective_max - 1  # Account for single space prefix
+            if len(remaining) <= cont_max:
+                lines.append((remaining, 1))
+                break
+
+            break_point = remaining.rfind(' ', 0, cont_max)
+            if break_point == -1:
+                break_point = cont_max
+
+            lines.append((remaining[:break_point], 1))
+            remaining = remaining[break_point:].lstrip()
+
+    return lines
 
 
 def create_pdf(filepath, output_path):
@@ -304,22 +549,48 @@ def create_pdf(filepath, output_path):
 
     # Build story
     story = []
-    page_breaks = find_page_breaks(items)
 
-    for i, item in enumerate(items):
+    # Pre-process items to wrap long lines
+    expanded_items = []
+    for item in items:
+        if item['is_empty']:
+            expanded_items.append(item)
+        else:
+            wrapped_lines = wrap_long_line(item['text'], item['indent'])
+            for j, (line_text, extra_space) in enumerate(wrapped_lines):
+                expanded_items.append({
+                    'line_num': item['line_num'],
+                    'indent': item['indent'],
+                    'extra_space': extra_space,  # 1 = add single space prefix for continuation
+                    'text': line_text,
+                    'is_empty': False,
+                    'is_continuation': j > 0
+                })
+
+    page_breaks = find_page_breaks(expanded_items)
+
+    for i, item in enumerate(expanded_items):
         if item['is_empty']:
             story.append(Spacer(1, 0.3*cm))
             continue
 
-        # Calculate indent in spaces (each level = 2 spaces for monospace alignment)
-        indent_spaces = '&nbsp;' * (item['indent'] * 2)
+        # Calculate indent: 3 monospace characters per level
+        # Courier at 9pt is ~5.4 points per character, so 3 chars = ~16 points
+        indent_points = item['indent'] * 16 + item.get('extra_space', 0) * 5
+
+        # Create a style with the correct indentation
+        item_style = ParagraphStyle(
+            f'HyperList_{i}',
+            parent=mono_style,
+            leftIndent=indent_points
+        )
 
         # Apply syntax highlighting using tokenizer
         segments = tokenize_hyperlist(item['text'])
         colored_text = segments_to_html(segments)
 
         # Create paragraph with indent
-        para = Paragraph(indent_spaces + colored_text, mono_style)
+        para = Paragraph(colored_text, item_style)
         story.append(para)
 
         # Add page break if this is a break point
