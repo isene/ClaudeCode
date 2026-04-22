@@ -75,6 +75,10 @@ def run_verification_checks():
 def main():
     """Main hook execution"""
     try:
+        # Exit gracefully if not in a project directory with tests
+        if not os.environ.get("CLAUDE_PROJECT_DIR"):
+            sys.exit(0)
+
         # Read the tool event data from stdin
         input_data = sys.stdin.read()
         event_data = json.loads(input_data) if input_data.strip() else {}
@@ -128,7 +132,8 @@ def main():
                 f"Remember: NEVER claim completion without successful verification."
             )
 
-        print(json.dumps(response, indent=2))
+        # Output to stderr only (not stdout) to avoid injection into prompts
+        print(json.dumps(response, indent=2), file=sys.stderr)
         sys.exit(0)
 
     except Exception as e:
@@ -138,7 +143,7 @@ def main():
             "message": f"❌ Verification hook error: {str(e)}\nPlease manually verify your changes work before claiming completion.",
             "metadata": {"error": str(e)}
         }
-        print(json.dumps(error_response, indent=2))
+        print(json.dumps(error_response, indent=2), file=sys.stderr)
         sys.exit(1)
 
 if __name__ == "__main__":
