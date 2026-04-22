@@ -23,6 +23,9 @@ Skills extend Claude's capabilities with specialized knowledge, workflows, and d
 | Skill | Description |
 |-------|-------------|
 | [rcurses](skills/rcurses/) | Ruby TUI library for terminal interfaces |
+| [rsh](skills/rsh/) | Ruby SHell project knowledge: architecture, config, tab completion, release workflow |
+| [x86_64-asm](skills/x86_64-asm/) | x86_64 Linux assembly (NASM, pure syscalls), terminal I/O, mmap, X11 wire protocol |
+| [mcp-builder](skills/mcp-builder/) | Building MCP (Model Context Protocol) servers in Python or TypeScript |
 | [skill-creator](skills/skill-creator/) | Guide for creating new Claude Code skills |
 | [skill-developer](skills/skill-developer/) | Advanced skill development with hooks and triggers |
 | [webapp-testing](skills/webapp-testing/) | Playwright-based web application testing |
@@ -33,6 +36,7 @@ Skills extend Claude's capabilities with specialized knowledge, workflows, and d
 |-------|-------------|
 | [PDF](skills/pdf/) | PDF manipulation: extract, create, merge, split, forms |
 | [PPTX](skills/pptx/) | PowerPoint creation, editing, OOXML structure |
+| [DOCX](skills/docx/) | Word documents: creation, editing, tracked changes, comments |
 | [XLSX](skills/xlsx/) | Excel spreadsheets with formulas, formatting, analysis |
 
 ### Automation
@@ -54,6 +58,30 @@ Slash commands for quick actions in Claude Code. Install to `~/.claude/commands/
 | `/ralph-loop` | Start iterative development loop |
 | `/cancel-ralph` | Cancel running Ralph loop |
 | `/ralph-help` | Ralph loop documentation |
+| `/superpowers` | Toggle [obra/superpowers](https://github.com/obra/superpowers) skills on/off (see `hooks/` for toggle script) |
+
+## Included Agents
+
+Specialized agents for complex tasks. Install to `~/.claude/agents/`.
+
+| Agent | Description |
+|-------|-------------|
+| [code-refactor-master](agents/code-refactor-master.md) | Refactoring, file reorganization, dependency tracking |
+| [documentation-architect](agents/documentation-architect.md) | Comprehensive documentation creation and updates |
+| [plan-reviewer](agents/plan-reviewer.md) | Review implementation plans before execution |
+| [web-research-specialist](agents/web-research-specialist.md) | Creative multi-source web research |
+
+## Statusline
+
+`statusline.sh` provides a custom Claude Code statusline showing session context %, model, branch, cwd, and daily/weekly rate-limit percentages with reset time.
+
+Configure via `settings.json`:
+```json
+"statusLine": {
+  "type": "command",
+  "command": "$HOME/.claude/statusline.sh"
+}
+```
 
 ## Installation
 
@@ -119,9 +147,19 @@ See [skill-creator](skills/skill-creator/) and [skill-developer](skills/skill-de
 ## Hooks
 
 Custom hooks for Claude Code events in `hooks/`:
-- `post_tool_verification.py` - Post-tool execution validation
+- `post_tool_verification.py` — post-tool execution validation
+- `bookmark-auto-restore.sh` — restore session bookmark on prompt submit
+- `git-dirty-check.sh` — warn on dirty git state before Bash tool use
+- `no-emoji-reminder.sh` — reminder to avoid emojis
+- `post-tool-use-tracker.sh` — track tool usage events
+- `ralph-stop-hook.sh` — Ralph loop stop hook
+- `skill-activation-prompt.sh` / `.ts` — skill activation via UserPromptSubmit
 
-Place hooks in `~/.claude/hooks/` and make executable.
+Place hooks in `~/.claude/hooks/` and make executable. See `settings.example.json` for wiring them up.
+
+## Example Settings
+
+See [settings.example.json](settings.example.json) for a reference `~/.claude/settings.json` including permissions, hooks, statusLine, and enabled plugins.
 
 ## License
 

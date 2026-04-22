@@ -9,8 +9,15 @@ Example global configuration for Claude Code. Place in `~/.claude/CLAUDE.md`.
 4. **Test Thoroughly** – Unit, E2E, and user perspective (curl for web)
 5. **Commit Often** – Git locally + GitHub if applicable
 6. **Write Concisely** – Max 17 words per sentence, 5 lines per paragraph
+   - **Never use em-dashes** (—) in any output. Use commas, periods, semicolons, or parentheses instead.
+   - **Never use the "Not X. Y." rhetorical pattern.** Rephrase to state the point directly.
 7. **Track Progress** – Maintain updated ToDo list for context continuity
 8. **Security First** – Secure by design, not as an afterthought
+
+## RUN COMMANDS YOURSELF
+- Don't ask the user to run shell commands, capture logs, paste output, or check files. You can do all of those much faster than they can.
+- Examples: `xxd file | head`, `strace -e ... ./prog`, `script -c "..." /tmp/cap`, `tail -f log`, `find ...`, etc. Run them directly via Bash.
+- Only ask the user to run things they alone can do: interactive TUIs, opening URLs, GUI screenshots, sudo commands, things requiring their physical input.
 
 ## ANTI-OVERCOMPLICATION RULES
 - **Ask first**: "What's the minimal change to achieve this?"
@@ -83,6 +90,14 @@ NODE_PATH=$HOME/.npm-global/lib/node_modules node script.js
 - Reword or shorten text to prevent orphans
 - Use shorter synonyms or restructure phrases when text wraps awkwardly
 - Check visually after generating slides/PDFs and fix any orphaned words
+
+## Agent Teams
+- Agent teams allow parallelizing work across multiple communicating agents
+- Recommend enabling when a task involves 3+ independent sub-tasks (e.g., multi-Part changes, parallel file edits across services, simultaneous research + implementation)
+- Be mindful: token usage scales with number of agents, so only recommend when the parallelism genuinely saves time
+
+## Communication Style
+- When drafting messages (Slack, email, etc.) on the user's behalf, skip all formalities. No greetings, no sign-offs. Go straight to the substance.
 
 ## Remember
 - Ask for clarification when requirements are unclear
