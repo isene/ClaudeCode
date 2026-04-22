@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(cat:*)",
+      "Bash(pdftotext:*)",
+      "WebSearch",
+      "WebFetch",
+      "Glob",
+      "Grep",
+      "Read",
+      "Write",
+      "Edit",
+      "Bash(cc-bookmark:*)",
+      "Bash(cp *)",
+      "Bash(cp ~/Claude/Trading/*)",
+      "Bash(cp ~/Claude/*)",
+      "Bash(mkdir *)",
+      "Bash(sqlite3 *)",
+      "Bash(date *)",
+      "Bash(ls *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(file *)",
+      "Bash(stat *)",
+      "Bash(which *)",
+      "Bash(type *)",
+      "Bash(dpkg *)",
+      "Bash(gem list*)",
+      "Bash(git log*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(python3 *)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/skill-activation-prompt.sh"
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/bookmark-auto-restore.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/git-dirty-check.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/post_tool_verification.py"
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/post-tool-use-tracker.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/ralph-stop-hook.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "$HOME/.claude/statusline.sh"
+  },
+  "enabledPlugins": {
+    "domain-memory-agent@claude-code-plugins": false,
+    "git-commit-smart@claude-code-plugins": true,
+    "project-health-auditor@claude-code-plugins": false,
+    "vulnerability-scanner@claude-code-plugins": true,
+    "secret-scanner@claude-code-plugins": true,
+    "owasp-compliance-checker@claude-code-plugins": true,
+    "frontend-design@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": false
+  },
+  "alwaysThinkingEnabled": true,
+  "mcpServers": {},
+  "feedbackSurveyState": {
+    "lastShownTime": 1754086438378
+  }
+}
