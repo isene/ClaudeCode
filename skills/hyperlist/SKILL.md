@@ -146,9 +146,9 @@ When documenting meetings, workshops, or gatherings:
 - Example structure:
   ```
   DAY 1 - 2025-12-02 (Tuesday)
-  	09.03: Silje: Opening
+  	09.03: Alice: Opening
   		Key point one
   		Key point two
-  	09.45: Mikael: AI Strategy
+  	09.45: Bob: AI Strategy
   		Discussion item
   ```

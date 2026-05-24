@@ -61,12 +61,13 @@ elif command -v claude &> /dev/null; then
     [ -n "$cc_version" ] && echo "$cc_version" > "$version_cache"
 fi
 
-# Determine path color based on directory
-if [[ "$cwd" == *"PassionFruit"* ]]; then
+# Determine path color based on directory.
+# Customise these patterns to match your own directory hierarchy.
+if [[ "$cwd" == *"Projects"* ]]; then
     path_color="171"
-elif [[ "$cwd" == *"Dualog"* ]]; then
+elif [[ "$cwd" == *"Work"* ]]; then
     path_color="72"
-elif [[ "$cwd" == *"Å"* ]]; then
+elif [[ "$cwd" == *"Notes"* ]]; then
     path_color="69"
 elif [[ "$cwd" == *"G"* ]]; then
     path_color="172"
